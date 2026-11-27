@@ -2,7 +2,7 @@
 import * as glMatrix from 'gl-matrix'
 
 import { getDevice } from "../Renderer/webgpu.js";
-import { createGPUBuffer } from "../Renderer/buffer.js";
+import { createGPUBuffer, GPUBufferName } from "../Renderer/bufferManager.js";
 import { gizmoPositionsCPUBuffer } from "./transformGizmo.js";
 
 // aabb is per entity
@@ -12,7 +12,7 @@ let m_aabbGizmoPositionsGPUBuffer = null;
 export function getAABBGizmoPositionsGPUBuffer() {
     if (!m_aabbGizmoPositionsGPUBuffer) {
         m_aabbGizmoPositionsGPUBuffer = createGPUBuffer(getDevice(), gizmoPositionsCPUBuffer,
-        gizmoPositionsCPUBuffer.byteLength, GPUBufferUsage.VERTEX)
+        gizmoPositionsCPUBuffer.byteLength, GPUBufferUsage.VERTEX, GPUBufferName.AABB_GIZMO_POSITIONS)
     }
     
     return m_aabbGizmoPositionsGPUBuffer;

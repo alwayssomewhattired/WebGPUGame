@@ -3,7 +3,7 @@ import * as glMatrix from "gl-matrix"
 
 import { getViewProjectionMatrix, getMatrix } from "./matrix.js";
 import { getDevice } from "../Renderer/webgpu.js";
-import { createGPUBuffer } from "../Renderer/buffer.js";
+import { createGPUBuffer, GPUBufferName } from "../Renderer/bufferManager.js";
 import { intersectAABB } from "./aabb.js";
 
 const m_rayVerticesBuffer = [];
@@ -36,7 +36,9 @@ export function createRayVerticesGPUBuffer(origin, direction) {
         end[2]
     ]);
 
-    return createGPUBuffer(device, rayVertices, rayVertices.byteLength, GPUBufferUsage.VERTEX);
+    return createGPUBuffer(device, rayVertices, rayVertices.byteLength, GPUBufferUsage.VERTEX,
+        GPUBufferName.RAY_VERTICES
+    );
 }
 
 

@@ -3,8 +3,9 @@ import * as glMatrix from 'gl-matrix';
 
 import { createGPUBuffer, getAxisArrowsVerticesGPUBuffer, getAABBColorGPUBuffer, 
     getRayColorGPUBuffer, getAlignedSize,
-    updateDynamicGPUBuffer} from '../Renderer/buffer.js'
+    updateDynamicGPUBuffer} from './bufferManager.js'
 import { getDevice, ZACH_GAME_PATH } from '../Renderer/webgpu.js'
+import { GPUBufferName } from './bufferManager.js';
 import { getScene } from '../SceneLogic/scene.js';
 import { getMatrix, getViewMatrix, getProjectionMatrix } from '../SceneLogic/matrix.js';
 import { getCameraPosition } from '../SceneLogic/camera.js';
@@ -86,7 +87,8 @@ export function createMegaMatrixUBO(scene) {
         * meshCount * modelMatricesSize
     ) + alignedSize;
 
-    m_megaMatrixUBO = createGPUBuffer(m_device, modelMatrix, modelMatrixByteLength, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+    m_megaMatrixUBO = createGPUBuffer(m_device, modelMatrix, modelMatrixByteLength, 
+        GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.MEGA_MATRIX_UBO);
 
     // for (const entity of scene) {
     //     for (const mesh of entity.meshes) {
@@ -100,15 +102,17 @@ export function createGlobalBindGroup() {
     const viewMatrix = getViewMatrix();
     const projectionMatrix = getProjectionMatrix();
 
-    m_viewMatrixUBO = createGPUBuffer(m_device, viewMatrix, viewMatrix.byteLength, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
-    m_projectionMatrixUBO = createGPUBuffer(m_device, projectionMatrix, projectionMatrix.byteLength, GPUBufferUsage.UNIFORM);
+    m_viewMatrixUBO = createGPUBuffer(m_device, viewMatrix, viewMatrix.byteLength, 
+        GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.VIEW_MATRIX_UBO);
+    m_projectionMatrixUBO = createGPUBuffer(m_device, projectionMatrix, projectionMatrix.byteLength, 
+        GPUBufferUsage.UNIFORM, GPUBufferName.PROJECTION_MATRIX_UBO);
 
     const textureUBO = globalTextureUBO;
     createDirectionLightBuffer(new Float32Array([-1.0, -1.0, -1.0, 0.0]));
     createPointLightBuffer();
     
     m_cameraPositionUBO = createGPUBuffer(m_device, getCameraPosition(), getCameraPosition().byteLength,
-        GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+        GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.CAMERA_POSITION_UBO
     );
 
     createDebugLightBuffer();
@@ -219,7 +223,8 @@ export function createUBO() {
     const globalTextureIndicesArray = new Uint32Array(globalTextureIndices);
 
 
-    const textureIndexUBO = createGPUBuffer(m_device, globalTextureIndicesArray, alignedTextureSize, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+    const textureIndexUBO = createGPUBuffer(m_device, globalTextureIndicesArray, alignedTextureSize, 
+        GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.TEXTURE_INDEX_UBO);
 
     m_uniformBindGroupLayout = m_device.createBindGroupLayout({
         entries: [
@@ -284,7 +289,9 @@ export function createUBO() {
 export function createAxisArrowsUBO(mesh) {
     const model = getMatrix(mesh.axisArrowsModelIdx);
     const alignedSize = getAlignedSize(64);
-    const axisArrowsUBO = createGPUBuffer(m_device, model, model.byteLength, GPUBufferUsage.UNIFORM);
+    const axisArrowsUBO = createGPUBuffer(m_device, model, model.byteLength, GPUBufferUsage.UNIFORM,
+        GPUBufferName.AXIS_ARROWS_UBO
+    );
     m_axisArrowsUniformBindGroupLayout = m_device.createBindGroupLayout({
         entries: [
             {
@@ -315,9 +322,11 @@ export function createAxisArrowsUBO(mesh) {
 export function createColorUBO(mesh) {
     const model = getMatrix(mesh.modelMatrixIdx);
     const alignedSize = getAlignedSize(64);
-    const axisArrowsUBO = createGPUBuffer(m_device, model, model.byteLength, GPUBufferUsage.UNIFORM);
+    const axisArrowsUBO = createGPUBuffer(m_device, model, model.byteLength, GPUBufferUsage.UNIFORM,
+        GPUBufferName.AXIS_ARROWS_UBO);
     const color = glMatrix.vec4.fromValues(0.25, 0.5, 1.0, 0.0);
-    const colorUBO = createGPUBuffer(m_device, color, color.byteLength, GPUBufferUsage.UNIFORM);
+    const colorUBO = createGPUBuffer(m_device, color, color.byteLength, 
+        GPUBufferUsage.UNIFORM, GPUBufferName.COLOR_UBO);
     m_colorUniformBindGroupLayout = m_device.createBindGroupLayout({
         entries: [
             {
@@ -374,7 +383,9 @@ export function createColorUBO(mesh) {
 export function createRotationArcUBO(mesh) {
     const model = getMatrix(mesh.rotationArcModelIdx);
     const alignedSize = getAlignedSize(64);
-    const rotationArcUBO = createGPUBuffer(m_device, model, model.byteLength, GPUBufferUsage.UNIFORM);
+    const rotationArcUBO = createGPUBuffer(m_device, model, model.byteLength, GPUBufferUsage.UNIFORM,
+        GPUBufferName.ROTATION_ARC_UBO
+    );
     m_rotationArcUniformBindGroupLayout = m_device.createBindGroupLayout({
         entries: [
             {

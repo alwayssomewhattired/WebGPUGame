@@ -1,10 +1,11 @@
-import { createGPUBuffer } from "../Renderer/buffer.js";
+import { createGPUBuffer, GPUBufferName } from "../Renderer/bufferManager.js";
 import { getDevice } from "../Renderer/webgpu.js";
 
 
 export let directionLightBuffer = null;
 export function createDirectionLightBuffer(buffer) {
-    directionLightBuffer = createGPUBuffer(getDevice(), buffer, buffer.byteLength, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+    directionLightBuffer = createGPUBuffer(getDevice(), buffer, buffer.byteLength, 
+    GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.DIRECTION_LIGHT);
 };
 export function updateDirectionLightBuffer(buffer) {
     getDevice().queue.writeBuffer(directionLightBuffer, 0, buffer);
@@ -21,7 +22,8 @@ const pointLights = [
 
 export function createPointLightBuffer() {
     const buffer = pointLights[0].positionAndToggle;
-    pointLightBuffer = createGPUBuffer(getDevice(), buffer, buffer.byteLength, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+    pointLightBuffer = createGPUBuffer(getDevice(), buffer, buffer.byteLength, 
+    GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.POINT_LIGHT);
 };
 export function updatePointLightBuffer(buffer) {
     getDevice().queue.writeBuffer(pointLightBuffer, 0, buffer);
@@ -44,7 +46,8 @@ export let debugLightBuffer = null;
 const debugLightData = new Float32Array([0.0, 1.0]); // normals,reg-color
 export function createDebugLightBuffer() {
     const buffer = debugLightData;
-    debugLightBuffer = createGPUBuffer(getDevice(), buffer, buffer.byteLength, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+    debugLightBuffer = createGPUBuffer(getDevice(), buffer, buffer.byteLength, 
+    GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.DEBUG_LIGHT);
 };
 export function updateDebugLightBuffer(buffer) {
     console.log(buffer);

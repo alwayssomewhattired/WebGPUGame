@@ -7,7 +7,7 @@ import { updatePosition, updateViewTransform } from './SceneLogic/camera.js';
 import { keyboardInput } from "./keyboardListeners.js";
 import { render } from './Renderer/renderer.js';
 import { getViewMatrix } from './SceneLogic/matrix.js';
-import { getAlignedSize } from './Renderer/buffer.js';
+import { getAlignedSize } from './Renderer/bufferManager.js';
 import { updateMeter } from '../ZachAudio/GainMeter.js';
 
 

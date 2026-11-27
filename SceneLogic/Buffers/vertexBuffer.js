@@ -1,6 +1,6 @@
 
 // arbitrary size
-const vertexBuffer = new Float32Array(1000000);
+const vertexBuffer = new Float32Array(10000000);
 
 let currentIdx = 0;
 

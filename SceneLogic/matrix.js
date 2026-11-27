@@ -1,6 +1,6 @@
 
 import * as glMatrix from 'gl-matrix'
-import { createGPUBuffer, updateDynamicGPUBuffer } from '../Renderer/buffer.js';
+import { updateDynamicGPUBuffer } from '../Renderer/bufferManager.js';
 import { getDevice } from '../Renderer/webgpu.js';
 import { getMegaMatrixUBO } from '../Renderer/uniform.js';
 import { setCameraPos } from './camera.js';

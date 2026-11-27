@@ -13,7 +13,7 @@ import { initMouse } from './SceneLogic/camera.js';
 import { initTransformGizmo } from './SceneLogic/transformGizmo.js';
 import { initMegaMatrixCPUBuffer, updateMatrix } from './SceneLogic/matrix.js';
 import { initArcPipeline } from './pipelines/arcPipeline.js';
-import { createGPUDebugVertexBuffer, createGPUIndexBuffer, createGPUVertexBuffer, getAlignedSize, initRotationArcHeadVerticesGPUBuffer, initRotationArcVerticesGPUBuffer, initSphereVerticesGPUBuffer } from './Renderer/buffer.js';
+import { createGPUDebugVertexBuffer, createGPUIndexBuffer, createGPUVertexBuffer, getAlignedSize, initRotationArcHeadVerticesGPUBuffer, initRotationArcVerticesGPUBuffer, initSphereVerticesGPUBuffer } from './Renderer/bufferManager.js';
 import { initTriangleListPipeline } from './pipelines/triangleListPipeline.js';
 import { initDepthLineListPipeline } from './pipelines/depthLineListPipeline.js';
 import { initPointLights } from './SceneLogic/light.js';

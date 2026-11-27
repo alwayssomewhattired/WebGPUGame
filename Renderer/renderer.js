@@ -4,7 +4,7 @@ import { getAABBPipeline } from "../pipelines/AABBPipeline.js";
 import { getUniformBindGroup, getAxisArrowsUniformBindGroup, getAABBUniformBindGroup, getRayUniformBindGroup, getMegaMatrixUBO, getRotationArcUniformBindGroup, getGlobalUniformBindGroup, getRayUniformBindGroupLayout, getColorUniformBindGroup } from "../Renderer/uniform.js";
 import { getDepthAttachment } from "./depth_stencil.js";
 import { getDevice } from "./webgpu.js";
-import { getAlignedSize, getAxisArrowsVerticesGPUBuffer, getGPUIndexBuffer, getGPUVertexBuffer, getRotationArcHeadVerticesGPUBuffer, getRotationArcVerticesGPUBuffer, getSphereVerticesGPUBuffer, updateDynamicGPUBuffer } from "./buffer.js";
+import { getAlignedSize, getAxisArrowsVerticesGPUBuffer, getGPUIndexBuffer, getGPUVertexBuffer, getRotationArcHeadVerticesGPUBuffer, getRotationArcVerticesGPUBuffer, getSphereVerticesGPUBuffer, updateDynamicGPUBuffer } from "./bufferManager.js";
 import { getGlobalRotationArcHeadVerticesCount, getGlobalRotationArcVerticesCount, gizmoPositionsCPUBuffer } from "../SceneLogic/transformGizmo.js";
 import { getAABBGizmoPositionsGPUBuffer } from "../SceneLogic/aabb.js";
 import { getRayVerticesBuffer } from "../SceneLogic/ray.js";

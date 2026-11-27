@@ -6,7 +6,6 @@ import { createMesh } from '../SceneLogic/mesh.js';
 import { Entity } from '../SceneLogic/entity.js';
 import { getDevice, ZACH_GAME_PATH } from '../Renderer/webgpu.js';
 import { getMegaMatrixCPUBufferLength, updateMatrix } from '../SceneLogic/matrix.js';
-import { createGPUBuffer } from '../Renderer/buffer.js';
 import { globalTextureOffset, globalTextureOffsetIncrement, parseTexturesFromGLB, textureCount, globalTextureCountIncrement } from './texture.js';
 import { fanTriangulation } from '../Tools/tools.js';
 import { Model } from '../SceneLogic/model.js';
@@ -23,16 +22,16 @@ export const filePaths = [
     // | I think file exported wrong
     // | Need to check in blender first
     ZACH_GAME_PATH + '/models/psx_japanese_warehouse.glb',
-    // ZACH_GAME_PATH + '/models/pizzeria.glb'
+    ZACH_GAME_PATH + '/models/pizzeria.glb',
     ZACH_GAME_PATH + '/models/pyramid_head.glb'
 ];
 
 export const sceneNameToIndexMap = new Map([
     // ["rat", 0],
     // ['stop-sign', 1],
-    ['jap-warehouse', 2],
-    // ['pizzeria', 3]
-    ['pyramid-head', 3]
+    ['jap-warehouse', 0],
+    ['pizzeria', 1],
+    ['pyramid-head', 2]
 ]);
 
 let m_entityIdx = 0;
@@ -50,7 +49,6 @@ export async function createEntity(arrayBuffer, path) {
     const extension = path.split('.').pop();
     if (extension === "glb") {
         const glbReturn = await parseGLB(arrayBuffer);
-        console.log(glbReturn.meshes);
         meshes = glbReturn.meshes;
         for (const mesh of meshes) entityMeshes.push(mesh);
         json = glbReturn.json;
@@ -63,48 +61,11 @@ export async function createEntity(arrayBuffer, path) {
         for (const mesh of meshes) {
             console.log(mesh)
             entityMeshes.push(mesh);
-            // entityMeshes.push(createMesh(mesh, device));
         }
-        // const objBody = await arrayBuffer.text();
-        // const obj = await (async () => {
-        //     return new Promise((resolve, reject) => {
-        //         const obj = new OBJFile(objBody);
-        //         obj.parse();
-        //         resolve(obj);
-        //     })
-        // })();
-
-        // | mtl
-        // const mtlRelativePath = obj.result.materialLibraries[0];
-        // const lastSlashIdx = path.lastIndexOf('/');
-        
-        // result = lastSlashIdx !== -1 ? path.substring(0, lastSlashIdx) : path;
-        // const mtlPath = result + '/' + mtlRelativePath;
-
-        // mtlBody = await fetch(mtlPath)
-        //     .then(r => r.text());
-        // materials = parseMTL(mtlBody, result);
-        // meshes = [createMesh(obj, device)];
-        // globalTextureCountIncrement(1); // | currently only supports one texture for obj files
-        
     }
 
         const translation = glMatrix.vec3.create();
         const color = glMatrix.vec3.create();
-
-        // const perEntityGlobalVertexData = [];
-        // for (const mesh of meshes) {
-        //     mesh.idx = m_meshIdx;
-        //     m_meshIdx++;
-        //     for (const e of mesh.vData) {
-        //         perEntityGlobalVertexData.push(e);
-        //     }
-        // }
-
-        // const perEntityGlobalVertexTypedArray = new Float32Array(perEntityGlobalVertexData);
-
-        // const perEntityGlobalVertexBuffer = createGPUBuffer(getDevice(), perEntityGlobalVertexTypedArray, 
-        //     perEntityGlobalVertexTypedArray.byteLength, GPUBufferUsage.VERTEX);
 
         const modelMatrixIdx = getMegaMatrixCPUBufferLength();
 
@@ -123,250 +84,6 @@ export async function createEntity(arrayBuffer, path) {
         addToScene(entity);
 
 }
-
-// const vertexMap = new Map();
-// // return an array of models
-// async function parseOBJ(path) {
-//     const text = await (await fetch(path)).text();
-//     const lines = text.split(/\r?\n/);
-
-//     const entityPositions = [];
-//     const entityTexcoords = [];
-//     const entityNormals = [];
-
-//     let meshPositions = [];
-//     let meshTexcoords = [];
-//     let meshNormals = [];
-    
-//     const models = [];
-//     const modelPositions = [];
-//     const modelTexcoords = [];
-//     const modelNormals = [];
-//     const modelVertices = [];
-//     const modelIndices = [];
-
-//     let modelName = null;
-//     let mtlName = null;
-//     let materialName = null;
-
-//     const primitives = [];
-//     const primitivePositions = [];
-//     const primitiveTexcoords = [];
-//     const primitiveNormals = [];
-//     const primitiveVertices = [];
-//     const primitiveIndices = [];
-
-
-//     const entityVertices = [];
-
-//     for (const line of lines) {
-//         const parts = line.trim().split(/\s+/);
-
-//         switch (parts[0]) {
-
-//             case "mtllib":
-//                 mtlName = parts[1];
-
-//             case "usemtl": 
-//                 materialName = parts[1];
-
-//             case "o": 
-//                 if (modelVertices.length > 0) {
-//                     models.push({
-//                         modelPositions,
-//                         modelTexcoords,
-//                         modelNormals,
-//                         modelVertices,
-//                         modelName
-//                     });
-//                     modelPositions = [];
-//                     modelTexcoords = [];
-//                     modelNormals = [];
-//                     modelVertices = [];
-//                     modelName = null;
-
-//                 }
-//                 modelName = parts[1];
-
-//             case "v":
-//                 // entityPositions.push(
-//                 //     parseFloat(parts[1]),
-//                 //     parseFloat(parts[2]),
-//                 //     parseFloat(parts[3])
-//                 // );
-//                 modelPositions.push(
-//                     parseFloat(parts[1]),
-//                     parseFloat(parts[2]),
-//                     parseFloat(parts[3])
-//                 );
-//                 break;
-
-//             case "vt": 
-//                 // entityTexcoords.push(
-//                 //     parseFloat(parts[1]),
-//                 //     parseFloat(parts[2])
-//                 // );
-//                 modelTexcoords.push(
-//                     parseFloat(parts[1]),
-//                     parseFloat(parts[2])
-//                 );
-//                 break;
-
-//             case "vn":
-//                 // entityNormals.push(
-//                 //     parseFloat(parts[1]),
-//                 //     parseFloat(parts[2]),
-//                 //     parseFloat(parts[3])
-//                 // );
-//                 modelNormals.push(
-//                     parseFloat(parts[1]),
-//                     parseFloat(parts[2]),
-//                     parseFloat(parts[3])
-//                 );
-//                 break;
-
-//             case "f":
-//             let positionIndex = null;
-//             let texcoordsIndex = null;
-//             let normalIndex = null;
-//             for (let i=1; i<parts.length; i++) {
-//                 const face = parts[i];
-//                 if (!vertexMap.has(face)) {
-//                     const faceIndices = face.split("/");
-//                     if (faceIndices.length > 3) {
-//                         const verts = fanTriangulation(faceIndices);
-//                         for (let i=0; i<verts.length; i+=3) {
-//                             positionIndex = verts[i];
-//                             texcoordsIndex = verts[i+1];
-//                             normalIndex = verts[i+2];
-                            
-//                             // entityVertices.push(
-//                             //     positions[positionIndex * 3],
-//                             //     positions[positionIndex * 3 + 1],
-//                             //     positions[positionIndex * 3 + 2],
-                                
-//                             //     texcoords[texcoordsIndex * 3],
-//                             //     texcoords[texcoordsIndex * 3 + 1],
-                                
-//                             //     normals[normalIndex * 3],
-//                             //     normals[normalIndex * 3 + 1],
-//                             //     normals[normalIndex * 3 + 2]
-//                             // );
-//                             modelVertices.push(
-//                                 modelPositions[positionIndex * 3],
-//                                 modelPositions[positionIndex * 3 + 1],
-//                                 modelPositions[positionIndex * 3 + 2],
-                                
-//                                 modelTexcoords[texcoordsIndex * 3],
-//                                 modelTexcoords[texcoordsIndex * 3 + 1],
-                                
-//                                 modelNormals[normalIndex * 3],
-//                                 modelNormals[normalIndex * 3 + 1],
-//                                 modelNormals[normalIndex * 3 + 2]
-//                             );
-//                             const faceString =        positionIndex + "/"
-//                                                     + texcoordsIndex + "/" 
-//                                                     + normalIndex 
-//                             vertexMap.set(faceString, vertexMap.size);
-
-//                         }
-//                     } else {
-//                         const [p, t, n] = face.split("/").map(Number);
-//                         positionIndex = p - 1;
-//                         texcoordsIndex = t - 1;
-//                         normalIndex = n - 1;
-
-//                         // entityVertices.push(
-//                         //     positions[positionIndex * 3],
-//                         //     positions[positionIndex * 3 + 1],
-//                         //     positions[positionIndex * 3 + 2],
-    
-//                         //     texcoords[texcoordsIndex * 3],
-//                         //     texcoords[texcoordsIndex * 3 + 1],
-    
-//                         //     normals[normalIndex * 3],
-//                         //     normals[normalIndex * 3 + 1],
-//                         //     normals[normalIndex * 3 + 2]
-//                         // );
-//                         modelVertices.push(
-//                             modelPositions[positionIndex * 3],
-//                             modelPositions[positionIndex * 3 + 1],
-//                             modelPositions[positionIndex * 3 + 2],
-    
-//                             modelTexcoords[texcoordsIndex * 3],
-//                             modelTexcoords[texcoordsIndex * 3 + 1],
-    
-//                             modelNormals[normalIndex * 3],
-//                             modelNormals[normalIndex * 3 + 1],
-//                             modelNormals[normalIndex * 3 + 2]
-//                         );
-    
-//                         vertexMap.set(face, vertexMap.size);
-//                     }
-
-//                 }
-//                 modelIndices.push(vertexMap.get(face));
-//             }
-//         }
-//     }
-
-//     for (const model of models) {
-//         models.push(new Model(modelPositions, modelTexcoords, modelNormals, modelIndices, modelVertices, modelName));
-//     }
-//     models.push({
-//         positions: modelPositions,
-//         texcoords: modelTexcoords,
-//         normals: modelNormals,
-//         vertices: modelVertices,
-//         modelName: modelName
-//     });
-//     return models;
-// }
-
-
-// function parseMTL(mtlText, path) {
-
-//     // name to path
-//     const materials = new Map();
-
-//     const lines = mtlText.split('\n');
-
-//     let currentMaterialName = null;
-
-//     for (const rawLine of lines) {
-//         const line = rawLine.trim();
-
-//         if (line.length === 0 || line.startsWith('#')) continue;
-
-//         const parts = line.split(/\s+/);
-
-//         const keyword = parts[0];
-
-//         switch (keyword) {
-
-//             case 'newmtl': {
-//                 const materialName = parts[1];
-
-//                 currentMaterialName = materialName,
-
-//                     materials.set(
-//                         materialName,
-//                         null
-//                     );
-
-//                 break;
-//             }
-
-//             case 'map_Kd': {
-//                 if (!currentMaterialName) break;
-//                 materials.set(currentMaterialName, 'models/' + parts[1]);
-//                 break;
-//             }
-//         }
-//     }
-
-//     return materials;
-// }
 
 
 let m_globalIndexCount = 0;
