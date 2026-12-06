@@ -11,7 +11,7 @@ import { getMatrix, getViewMatrix, getProjectionMatrix } from '../SceneLogic/mat
 import { getCameraPosition } from '../SceneLogic/camera.js';
 import { directionLightBuffer, pointLightsData, createDirectionLightBuffer, pointLightBuffer, createPointLightBuffer, createDebugLightBuffer, debugLightBuffer } from '../SceneLogic/light.js';
 import { toggleDirectionLight } from '../keyboardListeners.js';
-import { sampler, textureCount } from '../Asset_Manager/texture.js';
+import { sampler, textureCount, globalTextureIndices } from '../Asset_Manager/texture.js';
 import {textureCount as ext_textureCount } from '../Asset_Manager/texture.js'
 
 let m_rayModelMatrixUBO = null;
@@ -30,15 +30,6 @@ export function setGlobalTextureUBO(textureDescriptor) {
 };
 
 let m_textureCount = null;
-
-export let globalTextureIndices = [];
-let globalTextureIndicesOffset = 0;
-export function appendGlobalTextureIndices() {
-    const arr = new Array(64);
-    arr[0] = globalTextureIndicesOffset;
-    globalTextureIndices.push(...arr);
-    globalTextureIndicesOffset++;
-}
 
 let m_globalUniformBindGroup = null;
 let m_globalUniformBindGroupLayout = null;
@@ -217,11 +208,10 @@ export function createGlobalBindGroup() {
 }
 
 export function createUBO() {
-    const alignedSize = getAlignedSize(64);
-
-    const alignedTextureSize = alignedSize * ext_textureCount;
     const globalTextureIndicesArray = new Uint32Array(globalTextureIndices);
-
+    const alignedSize = getAlignedSize(64);
+    const alignedTextureSize = alignedSize * ext_textureCount;
+    console.log(globalTextureIndices.length);
 
     const textureIndexUBO = createGPUBuffer(m_device, globalTextureIndicesArray, alignedTextureSize, 
         GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.TEXTURE_INDEX_UBO);

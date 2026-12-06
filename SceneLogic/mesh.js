@@ -6,7 +6,7 @@ import { createGPUBuffer, updateDynamicGPUBuffer, GPUBufferName } from "../Rende
 import { getDevice } from '../Renderer/webgpu.js';
 import { updateMatrix as matrix_updateMatrix, createAndStoreMatrix, getMatrix, getMegaMatrixCPUBufferLength, getViewMatrix } from './matrix.js';
 import { getMegaMatrixUBO } from '../Renderer/uniform.js';
-import { globalTextureOffset, textureCount } from '../Asset_Manager/texture.js';
+import { globalTextureBaseIdx, textureCount } from '../Asset_Manager/texture.js';
 import { Primitive } from './primitive.js';
 
 export class Mesh {
@@ -184,7 +184,7 @@ export function createMesh(primitiveAOS, device, primitiveGlobalIndicesAOS,
         const idxOffsetBytes = idxOffset * indexTypeSizeBytes;
         const vertexOffsetBytes = globalVerticesOffset * f32SizeBytes;
 
-        const globalTexturesOffset = globalTextureOffset + primitive.materialIdx;
+        const globalTexturesOffset = globalTextureBaseIdx + primitive.materialIdx;
         
         const idxSize = primitive.indicesCount;
         const idxSizeBytes = idxSize * indexTypeSizeBytes;

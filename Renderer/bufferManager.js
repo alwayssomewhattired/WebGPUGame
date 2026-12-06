@@ -14,33 +14,33 @@ import { getDebugVertexBuffer } from '../SceneLogic/Buffers/debugVertexBuffer.js
 
 export const GPUBufferName = Object.freeze({
     // bufferManager
-    VERTEX                    : "VERTEX",
-    INDEX                     : "INDEX",
-    DEBUG_VERTEX              : "DEBUG_VERTEX",
-    AXIS_ARROWS_VERTICES      : "AXIS_ARROWS_VERTICES,",
-    SPHERE_VERTICES           : "SPHERE_VERTICES",
-    ROTATION_ARC_VERTICES     : "ROTATION_ARC_VERTICES",
-    ROTATION_ARC_HEAD_VERTICES: "ROTATION_ARC_HEAD_VERTICES",
-    AABB_COLOR                : "AABB_COLOR",
-    RAY_COLOR                 : "RAY_COLOR",
-    AABB_POSITION             : "AABB_POSITION",
-    AABB_VERTICES_LENGTH      : "AABB_VERTICES_LENGTH",
-    // uniform
-    MEGA_MATRIX_UBO           : "MEGA_MATRIX_UBO",
-    VIEW_MATRIX_UBO           : "VIEW_MATRIX_UBO",
-    PROJECTION_MATRIX_UBO     : "PROJECTION_MATRIX_UBO",
-    CAMERA_POSITION_UBO       : "CAMERA_POSITION_UBO",
-    TEXTURE_INDEX_UBO         : "TEXTURE_INDEX_UBO",
-    AXIS_ARROWS_UBO           : "AXIS_ARROWS_UBO",
-    COLOR_UBO                 : "COLOR_UBO",
-    ROTATION_ARC_UBO          : "ROTATION_ARC_UBO",
-    // others
-    AABB_GIZMO_POSITIONS      : "AABB_GIZMO_POSITIONS",
-    DIRECTION_LIGHT           : "DIRECTION_LIGHT",
-    POINT_LIGHT               : "POINT_LIGHT",
-    DEBUG_LIGHT               : "DEBUG_LIGHT",
-    AABB_POSITIONS_AGAIN      : "AABB_POSITIONS_AGAIN",
-    RAY_VERTICES              : "RAY_VERTICES",
+    VERTEX                     : "VERTEX",
+    INDEX                      : "INDEX",
+    DEBUG_VERTEX               : "DEBUG_VERTEX",
+    AXIS_ARROWS_VERTICES       : "AXIS_ARROWS_VERTICES,",
+    SPHERE_VERTICES            : "SPHERE_VERTICES",
+    ROTATION_ARC_VERTICES      : "ROTATION_ARC_VERTICES",
+    ROTATION_ARC_HEAD_VERTICES : "ROTATION_ARC_HEAD_VERTICES",
+    AABB_COLOR                 : "AABB_COLOR",
+    RAY_COLOR                  : "RAY_COLOR",
+    AABB_POSITION              : "AABB_POSITION",
+    AABB_VERTICES_LENGTH       : "AABB_VERTICES_LENGTH",
+    // uniform 
+    MEGA_MATRIX_UBO            : "MEGA_MATRIX_UBO",
+    VIEW_MATRIX_UBO            : "VIEW_MATRIX_UBO",
+    PROJECTION_MATRIX_UBO      : "PROJECTION_MATRIX_UBO",
+    CAMERA_POSITION_UBO        : "CAMERA_POSITION_UBO",
+    TEXTURE_INDEX_UBO          : "TEXTURE_INDEX_UBO",
+    AXIS_ARROWS_UBO            : "AXIS_ARROWS_UBO",
+    COLOR_UBO                  : "COLOR_UBO",
+    ROTATION_ARC_UBO           : "ROTATION_ARC_UBO",
+    // others 
+    AABB_GIZMO_POSITIONS       : "AABB_GIZMO_POSITIONS",
+    DIRECTION_LIGHT            : "DIRECTION_LIGHT",
+    POINT_LIGHT                : "POINT_LIGHT",
+    DEBUG_LIGHT                : "DEBUG_LIGHT",
+    AABB_POSITIONS_AGAIN       : "AABB_POSITIONS_AGAIN",
+    RAY_VERTICES               : "RAY_VERTICES",
 });
 
 export function createGPUBuffer(device, CPUBuffer, bufferBytes, usage, GPUBufferName) {
@@ -63,8 +63,8 @@ export function createGPUBuffer(device, CPUBuffer, bufferBytes, usage, GPUBuffer
         writeArrayNormal.set(CPUBuffer);
     } else if (CPUBuffer instanceof Uint32Array || CPUBuffer.constructor.name === Uint32Array) {
     const writeArrayNormal = new Uint32Array(gpuBuffer.getMappedRange());
-    console.log(gpuBuffer.size);
     console.log(CPUBuffer.byteLength);
+    console.log(gpuBuffer.size);
 
     gpuBuffer.size != CPUBuffer.byteLength ? 
     console.error(

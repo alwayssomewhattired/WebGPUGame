@@ -1,75 +1,39 @@
 import { filePaths, sceneNameToIndexMap } from "./fileParser.js";
 import { getAddressMode, getMagFilter, getMinFilter } from "../Tools/openglEnums.js";
-import { appendGlobalTextureIndices, globalTextureUBO, setGlobalTextureUBO, updateGlobalTextureUBO } from "../Renderer/uniform.js";
+import { globalTextureUBO, setGlobalTextureUBO, updateGlobalTextureUBO } from "../Renderer/uniform.js";
 import { getDevice, ZACH_GAME_PATH } from "../Renderer/webgpu.js";
 import { getScene } from "../SceneLogic/scene.js";
 
+/// TEXTURE FACTS 
+// 1: we force 1024 x 1024 dimensions for every texture. 
+// 2: we create one mega-sampler that holds all textures.
+
 export let textureCount = 0;
-// initializes global texture in a single pass
+// | total counter for all textures
 export function globalTextureCountIncrement(inc) {
     textureCount += inc;
 }
 
-export let globalTextureOffset = 0;
+export let globalTextureBaseIdx = 0;
 // steps through all textures of an entity at a time
-export function globalTextureOffsetIncrement(inc) {
-    globalTextureOffset += inc;
+export function globalTextureBaseIdxIncrement(inc) {
+    globalTextureBaseIdx += inc;
 }
 
-// initialize texture count before we create entities
-// necessary for global texture buffer
-export async function initTextureCount() {
-    for (const path in filePaths) {
-        if (path.split('.').pop() === 'glb') {
-            const arrayBuffer = await fetch(url).then(r => r.arrayBuffer());
-            const view = new DataView(arrayBuffer);
-
-            const magic = String.fromCharCode(
-                view.getUint8(0),
-                view.getUint8(1),
-                view.getUint8(2),
-                view.getUint8(3)
-            );
-
-            if (magic !== "glTF") throw new Error("File is not GLB");
-
-            const version = view.getUint32(4, true);
-            const length = view.getUint32(8, true);
-
-            let offset = 12;
-
-            let json = null;
-            let binBuffer = null;
-            let binOffset = null;
-
-            while (offset < length) {
-                const chunkLength = view.getUint32(offset, true);
-                offset += 4;
-
-                const chunkType = view.getUint32(offset, true);
-                offset += 4;
-
-                const chunkBytes = new Uint8Array(arrayBuffer, offset, chunkLength);
-
-                // JSON chunk
-                if (chunkType === 0x4E4F534A) {
-                    json = JSON.parse(new TextDecoder().decode(chunkBytes));
-                }
-
-                // BIN chunk
-                if (chunkType === 0x004E4942) {
-                    // binBuffer = chunkBytes.buffer;
-                    binBuffer = arrayBuffer.slice(offset, offset + chunkLength);
-                }
-
-                offset += chunkLength;
-            }        
-        }
+export let globalTextureIndices = [];
+let globalTextureIndicesOffset = 0;
+export function appendBlankGlobalTextureIndices(textureCount) {
+    for (let i=0; i<textureCount; i++) {
+        const arr = new Array(64);
+        arr[0] = globalTextureIndicesOffset;
+        globalTextureIndices.push(...arr);
+        globalTextureIndicesOffset++;
     }
 }
 
+
 export async function parseTexturesFromGLB(json, binBuffer, globalTextureBuffer, textureDescriptor, 
-    globalTextureOffset
+    globalTextureBaseIdx
 ) {
     const device = getDevice();
     const materials = json.materials;
@@ -95,30 +59,15 @@ export async function parseTexturesFromGLB(json, binBuffer, globalTextureBuffer,
             { type: image.mimeType }
         );
         const bitMap = await createImageBitmap(blob);
-        updateGlobalTextureUBO(bitMap, globalTextureOffset + textureIndex, textureDescriptor)
+        
+        updateGlobalTextureUBO(bitMap, globalTextureBaseIdx + textureIndex, textureDescriptor)
         
         bitMap.close();        
-        
-        // const textureView = gpuTexture.createView();
-        
-        // const sampler = samplers[texture.sampler];
-        
-        // const min = getMinFilter(sampler.minFilter);
-        
-        // const gpuSampler = device.createSampler({
-            //     magFilter: getMagFilter(sampler.magFilter),
-            //     minFilter: min.minFilter,
-            //     minmapFilter: min.mipmapFilter,
-            //     addressModeU: getAddressMode(sampler.wrapS),
-            //     addressModeV: getAddressMode(sampler.wrapT),
-            
-            //     addressModeW: "repeat"
-            // });
-        }
+    }
 
 }
 
-export async function parseTexturesFromOBJ(materials, textureDescriptor, globalTextureOffset) {
+export async function parseTexturesFromOBJ(materials, textureDescriptor, globalTextureBaseIdx) {
 
     for (const [name, path] of materials) {
         const response = await fetch(ZACH_GAME_PATH + '/' + path);
@@ -126,7 +75,7 @@ export async function parseTexturesFromOBJ(materials, textureDescriptor, globalT
         const blob = await response.blob();
         const imgBitmap = await createImageBitmap(blob);
 
-        updateGlobalTextureUBO(imgBitmap, globalTextureOffset, textureDescriptor)
+        updateGlobalTextureUBO(imgBitmap, globalTextureBaseIdx, textureDescriptor)
 
         imgBitmap.close();
 
@@ -148,7 +97,6 @@ function createSampler() {
 export async function initTextures() {
 
     createSampler();
-    
     const textureDescriptor = {
         size: { width: 1024, height: 1024, depthOrArrayLayers: textureCount},
         format: 'rgba8unorm',
@@ -158,18 +106,14 @@ export async function initTextures() {
    setGlobalTextureUBO(textureDescriptor);
 
     const scene = getScene();
-    let count = 0;
     for (let i = 0; i < scene.length; i++) {
         const entity = scene[i];
         if (entity.fileExt === 'glb') {
             parseTexturesFromGLB(entity.json, entity.binBuffer, globalTextureUBO, textureDescriptor, 
-                entity.globalTextureOffset);
+                entity.globalTextureBaseIdx);
         } else if (entity.fileExt === 'obj') {
-            parseTexturesFromOBJ(entity.materials, textureDescriptor, entity.globalTextureOffset);
+            parseTexturesFromOBJ(entity.materials, textureDescriptor, entity.globalTextureBaseIdx);
         }
-        for (const mesh of entity.meshes) {
-            appendGlobalTextureIndices();
-        }
+        appendBlankGlobalTextureIndices(entity.json.textures.length);
     }
-
 } 

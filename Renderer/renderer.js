@@ -83,7 +83,7 @@ export function render() {
 
             } else {
                 for (const primitive of mesh.primitives) {
-                passEncoder.setBindGroup(1, uniformBindGroup, [offset, offset, alignedSize * entity.globalTextureOffset]);
+                passEncoder.setBindGroup(1, uniformBindGroup, [offset, offset, alignedSize * entity.globalTextureBaseIdx]);
 
                 const vDataBuffer = mesh.vDataBuffer;
                 passEncoder.setVertexBuffer(0, vDataBuffer);

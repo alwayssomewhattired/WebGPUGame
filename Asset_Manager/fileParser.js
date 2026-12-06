@@ -6,7 +6,7 @@ import { createMesh } from '../SceneLogic/mesh.js';
 import { Entity } from '../SceneLogic/entity.js';
 import { getDevice, ZACH_GAME_PATH } from '../Renderer/webgpu.js';
 import { getMegaMatrixCPUBufferLength, updateMatrix } from '../SceneLogic/matrix.js';
-import { globalTextureOffset, globalTextureOffsetIncrement, parseTexturesFromGLB, textureCount, globalTextureCountIncrement } from './texture.js';
+import { globalTextureBaseIdx, globalTextureBaseIdxIncrement, parseTexturesFromGLB, textureCount, globalTextureCountIncrement } from './texture.js';
 import { fanTriangulation } from '../Tools/tools.js';
 import { Model } from '../SceneLogic/model.js';
 import { addToScene, getScene } from '../SceneLogic/scene.js';
@@ -21,17 +21,17 @@ export const filePaths = [
     // | sadly no pizzeria yet :(
     // | I think file exported wrong
     // | Need to check in blender first
-    ZACH_GAME_PATH + '/models/psx_japanese_warehouse.glb',
+    // ZACH_GAME_PATH + '/models/psx_japanese_warehouse.glb',
     ZACH_GAME_PATH + '/models/pizzeria.glb',
-    ZACH_GAME_PATH + '/models/pyramid_head.glb'
+    // ZACH_GAME_PATH + '/models/pyramid_head.glb'
 ];
 
 export const sceneNameToIndexMap = new Map([
     // ["rat", 0],
     // ['stop-sign', 1],
-    ['jap-warehouse', 0],
-    ['pizzeria', 1],
-    ['pyramid-head', 2]
+    // ['jap-warehouse', 0],
+    ['pizzeria', 0],
+    // ['pyramid-head', 2]
 ]);
 
 let m_entityIdx = 0;
@@ -70,14 +70,13 @@ export async function createEntity(arrayBuffer, path) {
         const modelMatrixIdx = getMegaMatrixCPUBufferLength();
 
         const name = path.slice(0, -4).split('/')[3];
-
         const entity = new Entity(entityMeshes, color, path, modelMatrixIdx, materials, m_entityIdx, extension, 
-            json, binBuffer, globalTextureOffset, name
+            json, binBuffer, globalTextureBaseIdx, name
         );
         if (json) {    
-            globalTextureOffsetIncrement(json.images.length);
+            globalTextureBaseIdxIncrement(json.images.length);
         } else {
-            globalTextureOffsetIncrement(1);
+            globalTextureBaseIdxIncrement(1); // - temporary and only for when we do obj for some reason
         }
 
         m_entityIdx++;

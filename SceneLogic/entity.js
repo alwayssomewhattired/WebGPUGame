@@ -9,10 +9,10 @@ import { getEntity } from './scene.js';
 
 export class Entity {
     constructor(meshes, color, id, modelMatrixIdx, materials, idx, fileExt,
-        json, binBuffer, textureIdx, name
+        json, binBuffer, globalTextureBaseIdx, name
     ) {
 
-        this.globalTextureOffset = textureIdx;
+        this.globalTextureBaseIdx = globalTextureBaseIdx;
         this.name = name;
         this.idx = idx;
         this.fileExt = fileExt; // 'glb, obj'
@@ -77,19 +77,19 @@ export function updateEntities() {
     // rotation = glMatrix.vec3.fromValues(0, 4.5, 0);
     // updateEntity('stop-sign-psx', translation, rotation, scale);
 
-    translation = glMatrix.vec3.fromValues(-15, 0, -25);
-    scale = glMatrix.vec3.fromValues(5.0, 5.0, 5.0);
-    rotation = glMatrix.vec3.fromValues(4.75, 0.0, 0);
-    updateEntity('psx_japanese_warehouse', translation, rotation, scale);
+    // translation = glMatrix.vec3.fromValues(-15, 0, -25);
+    // scale = glMatrix.vec3.fromValues(5.0, 5.0, 5.0);
+    // rotation = glMatrix.vec3.fromValues(4.75, 0.0, 0);
+    // updateEntity('psx_japanese_warehouse', translation, rotation, scale);
     
     translation = glMatrix.vec3.fromValues(2, 2, 5);
     scale = glMatrix.vec3.fromValues(0.01, 0.01, 0.01);
     rotation = glMatrix.vec3.fromValues(0, 4.5, 0);
     updateEntity('pizzeria', translation, rotation, scale);
 
-    translation = glMatrix.vec3.fromValues(8, 0, -10);
-    scale = glMatrix.vec3.fromValues(5.0, 5.0, 5.0);
-    rotation = glMatrix.vec3.fromValues(0, 0, 0);
-    updateEntity('pyramid_head', translation, rotation, scale);
+    // translation = glMatrix.vec3.fromValues(8, 0, -10);
+    // scale = glMatrix.vec3.fromValues(5.0, 5.0, 5.0);
+    // rotation = glMatrix.vec3.fromValues(0, 0, 0);
+    // updateEntity('pyramid_head', translation, rotation, scale);
 
 }

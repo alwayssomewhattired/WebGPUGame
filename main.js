@@ -17,7 +17,7 @@ import { createGPUDebugVertexBuffer, createGPUIndexBuffer, createGPUVertexBuffer
 import { initTriangleListPipeline } from './pipelines/triangleListPipeline.js';
 import { initDepthLineListPipeline } from './pipelines/depthLineListPipeline.js';
 import { initPointLights } from './SceneLogic/light.js';
-import { initTextureCount, initTextures } from './Asset_Manager/texture.js';
+import { initTextures } from './Asset_Manager/texture.js';
 import { initHTMLCallbacks } from './GameHTMLCallbacks.js';
 import { createEntitySceneLogic } from './SceneLogic/scene.js';
 import { getScene } from './SceneLogic/scene.js';
@@ -30,7 +30,6 @@ export async function main() {
     initUniformConstructor();
     initDepthStencil();
     initMegaMatrixCPUBuffer();
-    // initTextureCount();
     for (const path of filePaths) {
         const extension = path.split(".").pop();
         if (extension === "obj") {
