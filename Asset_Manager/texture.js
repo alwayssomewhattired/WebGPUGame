@@ -43,7 +43,15 @@ export async function parseTexturesFromGLB(json, binBuffer, globalTextureBuffer,
     const bufferViews = json.bufferViews;
 
     for (const material of materials) {
-        const textureIndex = material.pbrMetallicRoughness.baseColorTexture.index;
+        let textureIndex = 0;
+        let baseColorFactor = [1,1,1,1]; // - figure out how to store this and pass with texture index
+        console.log(material)
+        if (material.pbrMetallicRoughness.baseColorTexture) {
+            textureIndex = material.pbrMetallicRoughness.baseColorTexture.index;
+        } 
+        if (material.pbrMetallicRoughness.baseColorFactor) {
+            baseColorFactor = material.pbrMetallicRoughness.baseColorFactor;
+        }
         const texture = textures[textureIndex];
         const image = images[texture.source];
         const bufferView = bufferViews[image.bufferView];

@@ -50,7 +50,6 @@ export function createGPUBuffer(device, CPUBuffer, bufferBytes, usage, GPUBuffer
         mappedAtCreation: true
     };
     let gpuBuffer = device.createBuffer(bufferDesc);
-    console.log(GPUBufferName);
 
     if (CPUBuffer instanceof Float32Array || CPUBuffer.constructor.name === Float32Array) {
         const writeArrayNormal = new Float32Array(gpuBuffer.getMappedRange());
@@ -63,8 +62,6 @@ export function createGPUBuffer(device, CPUBuffer, bufferBytes, usage, GPUBuffer
         writeArrayNormal.set(CPUBuffer);
     } else if (CPUBuffer instanceof Uint32Array || CPUBuffer.constructor.name === Uint32Array) {
     const writeArrayNormal = new Uint32Array(gpuBuffer.getMappedRange());
-    console.log(CPUBuffer.byteLength);
-    console.log(gpuBuffer.size);
 
     gpuBuffer.size != CPUBuffer.byteLength ? 
     console.error(
@@ -137,7 +134,6 @@ let gpuVertexBuffer = null;
 
 export function createGPUVertexBuffer() {
     const vertexBuffer = getVertexBuffer();
-    console.log(vertexBuffer);
     gpuVertexBuffer = createGPUBuffer(getDevice(), vertexBuffer, vertexBuffer.byteLength, 
     GPUBufferUsage.VERTEX, GPUBufferName.VERTEX);
 }
@@ -151,7 +147,6 @@ let gpuIndexBuffer = null;
 export function createGPUIndexBuffer() {
     // const indexBuffer = getIndexBuffer();
     const indexBuffer = getIndexBuffer();
-    console.log(indexBuffer);
     // gpuIndexBuffer = createGPUBuffer(getDevice(), indexBuffer, indexBuffer.byteLength, GPUBufferUsage.INDEX);
     gpuIndexBuffer = createGPUBuffer(getDevice(), indexBuffer, indexBuffer.byteLength, 
     GPUBufferUsage.INDEX, GPUBufferName.INDEX);
