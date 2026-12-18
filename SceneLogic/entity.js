@@ -13,6 +13,7 @@ export class Entity {
     ) {
 
         this.globalTextureBaseIdx = globalTextureBaseIdx;
+        this.baseColorFactors = [];
         this.name = name;
         this.idx = idx;
         this.fileExt = fileExt; // 'glb, obj'

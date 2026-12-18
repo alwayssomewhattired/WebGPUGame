@@ -48,11 +48,12 @@ export async function main() {
     createMegaMatrixUBO(scene);
     createEntitySceneLogic();
     // updateEntities();   
-    await initTextures();
     initPointLights();
-
-    createGlobalBindGroup();
-    createUBO();
+    
+    await initTextures()
+    createGlobalBindGroup()
+    createUBO()
+        
     for (const entity of getScene()) {
         for (const mesh of entity.meshes) {
             updateMatrix(mesh);

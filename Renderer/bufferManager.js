@@ -63,13 +63,15 @@ export function createGPUBuffer(device, CPUBuffer, bufferBytes, usage, GPUBuffer
     } else if (CPUBuffer instanceof Uint32Array || CPUBuffer.constructor.name === Uint32Array) {
     const writeArrayNormal = new Uint32Array(gpuBuffer.getMappedRange());
 
-    gpuBuffer.size != CPUBuffer.byteLength ? 
-    console.error(
-        "GPU Buffer size of", 
-        gpuBuffer.size, 
-        "does not match CPU Buffer size of", 
-        CPUBuffer.byteLength) : 
-        console.log("GPU matches CPU");
+    if (gpuBuffer.size != CPUBuffer.byteLength)
+    {
+        console.error(
+            GPUBufferName,
+            "GPU Buffer size of", 
+            gpuBuffer.size, 
+            "does not match CPU Buffer size of", 
+            CPUBuffer.byteLength);
+    }
 
     writeArrayNormal.set(CPUBuffer);
     } else {

@@ -14,6 +14,7 @@ import { getVertexBufferLength, updateVertexBuffer } from '../SceneLogic/Buffers
 import { getIndexBufferLength, updateIndexBuffer } from '../SceneLogic/Buffers/indexBuffer.js';
 import { updateDebugVertexBuffer } from '../SceneLogic/Buffers/debugVertexBuffer.js';
 import { parseOBJ } from './objFileParser.js';
+import { globalMaterialCountIncrement } from './materials.js';
 
 export const filePaths = [
     // ZACH_GAME_PATH + '/models/psx-rat/source/rat.obj',
@@ -31,7 +32,7 @@ export const sceneNameToIndexMap = new Map([
     // ['stop-sign', 1],
     // ['jap-warehouse', 0],
     ['pizzeria', 0],
-    // ['pyramid-head', 2]
+    // ['pyramid-head', 1]
 ]);
 
 let m_entityIdx = 0;
@@ -54,6 +55,7 @@ export async function createEntity(arrayBuffer, path) {
         json = glbReturn.json;
         binBuffer = glbReturn.binBuffer;
         globalTextureCountIncrement(json.textures.length);
+        globalMaterialCountIncrement(json.materials.length);
     } else {
         const models = await parseOBJ(path);
         meshes = models.meshes;

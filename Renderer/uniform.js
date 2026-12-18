@@ -13,6 +13,7 @@ import { directionLightBuffer, pointLightsData, createDirectionLightBuffer, poin
 import { toggleDirectionLight } from '../keyboardListeners.js';
 import { sampler, textureCount, globalTextureIndices } from '../Asset_Manager/texture.js';
 import {textureCount as ext_textureCount } from '../Asset_Manager/texture.js'
+import { globalMaterialCount } from '../Asset_Manager/materials.js';
 
 let m_rayModelMatrixUBO = null;
 let m_viewMatrixUBO = null;
@@ -67,7 +68,6 @@ export function createMegaMatrixUBO(scene) {
 
     let meshCount = 0;
     for (const entity of scene) {
-        console.log(entity)
         meshCount += entity.meshes.length;
     }
 
@@ -210,10 +210,11 @@ export function createGlobalBindGroup() {
 export function createUBO() {
     const globalTextureIndicesArray = new Uint32Array(globalTextureIndices);
     const alignedSize = getAlignedSize(64);
-    const alignedTextureSize = alignedSize * ext_textureCount;
-    console.log(globalTextureIndices.length);
+    // const alignedTextureSize = alignedSize * ext_textureCount;
 
-    const textureIndexUBO = createGPUBuffer(m_device, globalTextureIndicesArray, alignedTextureSize, 
+    const alignedMaterialSize = alignedSize * globalMaterialCount;
+
+    const textureIndexUBO = createGPUBuffer(m_device, globalTextureIndicesArray, alignedMaterialSize, 
         GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST, GPUBufferName.TEXTURE_INDEX_UBO);
 
     m_uniformBindGroupLayout = m_device.createBindGroupLayout({
@@ -239,12 +240,20 @@ export function createUBO() {
                     hasDynamicOffset: true
                 }
             }
+            // {
+            //     binding: 3,
+            //     visibility: GPUShaderStage.FRAGMENT,
+            //     buffer: {
+            //         hasDynamicOffset: true
+            //     }
+            // }
         ]
     });
 
     // model matrix
     // textures
     // textreIndices
+    // baseColorFactor
     m_uniformBindGroup = m_device.createBindGroup({
         layout: m_uniformBindGroupLayout,
         entries: [
@@ -272,6 +281,14 @@ export function createUBO() {
                     size: alignedSize
                 }
             }
+            // {
+            //     binding: 3,
+            //     resource: {
+            //         buffer: textureIndexUBO,
+            //         offset: alignedSize,
+            //         size: alignedSize
+            //     }
+            // }
         ]
     });
 }

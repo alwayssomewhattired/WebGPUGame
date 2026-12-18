@@ -22,36 +22,51 @@ export function globalTextureBaseIdxIncrement(inc) {
 
 export let globalTextureIndices = [];
 let globalTextureIndicesOffset = 0;
-export function appendBlankGlobalTextureIndices(textureCount) {
+// - we need to pass in
+export function appendBlankGlobalTextureIndices(entity) {
+    const textureCount = entity.json.materials.length;
+    // console.log(entity);
+    // console.log(Object.keys(entity.baseColorFactors).length)
     for (let i=0; i<textureCount; i++) {
-        const arr = new Array(64);
+        const baseColorFactor = entity.baseColorFactors[i];
+        const arr = new Array(64); // | 256byte padding
+        // | texture indices
         arr[0] = globalTextureIndicesOffset;
+        // | baseColorFactor
+        arr[1] = baseColorFactor[0];
+        arr[2] = baseColorFactor[1];
+        arr[3] = baseColorFactor[2];
+        arr[4] = baseColorFactor[3];
+        // console.log(arr)
         globalTextureIndices.push(...arr);
         globalTextureIndicesOffset++;
     }
 }
 
 
-export async function parseTexturesFromGLB(json, binBuffer, globalTextureBuffer, textureDescriptor, 
-    globalTextureBaseIdx
-) {
+export async function parseTexturesFromGLB(entity, globalTextureBuffer, textureDescriptor) {
+    const json = entity.json;
+    const binBuffer = entity.binBuffer;
+    const globalTextureBaseIdx = entity.globalTextureBaseIdx;
+
     const device = getDevice();
     const materials = json.materials;
     const textures = json.textures;
     const samplers = json.samplers;
     const images = json.images;
     const bufferViews = json.bufferViews;
-
     for (const material of materials) {
         let textureIndex = 0;
-        let baseColorFactor = [1,1,1,1]; // - figure out how to store this and pass with texture index
-        console.log(material)
+
         if (material.pbrMetallicRoughness.baseColorTexture) {
             textureIndex = material.pbrMetallicRoughness.baseColorTexture.index;
         } 
         if (material.pbrMetallicRoughness.baseColorFactor) {
-            baseColorFactor = material.pbrMetallicRoughness.baseColorFactor;
+            entity.baseColorFactors.push(material.pbrMetallicRoughness.baseColorFactor);
+        } else {
+            entity.baseColorFactors.push([1.0, 1.0, 1.0, 1.0]);
         }
+
         const texture = textures[textureIndex];
         const image = images[texture.source];
         const bufferView = bufferViews[image.bufferView];
@@ -117,11 +132,10 @@ export async function initTextures() {
     for (let i = 0; i < scene.length; i++) {
         const entity = scene[i];
         if (entity.fileExt === 'glb') {
-            parseTexturesFromGLB(entity.json, entity.binBuffer, globalTextureUBO, textureDescriptor, 
-                entity.globalTextureBaseIdx);
+            await parseTexturesFromGLB(entity, globalTextureUBO, textureDescriptor)
         } else if (entity.fileExt === 'obj') {
             parseTexturesFromOBJ(entity.materials, textureDescriptor, entity.globalTextureBaseIdx);
         }
-        appendBlankGlobalTextureIndices(entity.json.textures.length);
+        appendBlankGlobalTextureIndices(entity);
     }
-} 
+}

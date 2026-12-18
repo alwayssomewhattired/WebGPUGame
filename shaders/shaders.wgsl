@@ -26,6 +26,7 @@ var<uniform> textureData: TextureData;
 
 struct TextureData {
     textureIdx: u32,
+    baseColorFactor: vec4<f32>
 };
 
 struct LightDirectionData {
@@ -107,6 +108,7 @@ fn diffuse(lightDir:vec3<f32>, normal:vec3<f32>, diffuseColor:vec3<f32>) -> vec3
 fn fs_main(in: VertexOutput, @builtin(front_facing) face: bool) ->  @location(0) vec4<f32> {
 
     var texColor:vec4<f32> = textureSample(t_diffuse, s_diffuse, in.tex_coords, textureData.textureIdx);
+    // texColor *= textureData.baseColorFactor;
     // var normal:vec3<f32> = normalize(in.surfaceNormal);     
     // return vec4<f32>(normal, 1.0);
 
